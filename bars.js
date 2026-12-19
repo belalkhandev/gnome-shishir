@@ -41,7 +41,7 @@ return vec4(max(c.rgb-base*cut,vec3(0.0)),c.a-cut);}
 `;
 
 const ClearEffect = GObject.registerClass({
-    GTypeName: 'DockMotionClearEffect',
+    GTypeName: 'ShishirClearEffect',
 }, class ClearEffect extends Shell.GLSLEffect {
     vfunc_build_pipeline() {
         this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, CLEAR,

@@ -11,7 +11,7 @@ const FOLDER_STYLES = [
     ['solid', 'Solid 3D'],
 ];
 
-export default class DockMotionPreferences extends ExtensionPreferences {
+export default class ShishirPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window._settings = settings;

@@ -102,7 +102,7 @@ export function rectToGlass(side, {x, y, width, height}) {
 }
 
 const GlassEffect = GObject.registerClass({
-    GTypeName: 'DockMotionGlassEffect',
+    GTypeName: 'ShishirGlassEffect',
 }, class GlassEffect extends Shell.GLSLEffect {
     vfunc_build_pipeline() {
         this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, GLASS, PAINT, true);
@@ -166,7 +166,7 @@ class Wallpaper {
 const wallpaper = new Wallpaper();
 
 export const Glass = GObject.registerClass({
-    GTypeName: 'DockMotionGlass',
+    GTypeName: 'ShishirGlass',
 }, class Glass extends Clutter.Actor {
     _init(side) {
         super._init({reactive: false, clip_to_allocation: true});
@@ -286,7 +286,7 @@ export const Glass = GObject.registerClass({
 });
 
 export const TitleGlass = GObject.registerClass({
-    GTypeName: 'DockMotionTitleGlass',
+    GTypeName: 'ShishirTitleGlass',
 }, class TitleGlass extends Glass {
     _init(owner) {
         this._owner = owner;

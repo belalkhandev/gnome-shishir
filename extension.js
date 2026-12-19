@@ -31,7 +31,7 @@ async function findDockManager() {
     return null;
 }
 
-export default class DockMotionExtension extends Extension {
+export default class ShishirExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._motions = new Map();

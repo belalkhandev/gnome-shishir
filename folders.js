@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const THEME = 'DockMotionGlass';
+const THEME = 'ShishirGlass';
 const ACCENTS = {
     blue: ['#0073e5', '-blue'],
     teal: ['#308280', '-prussiangreen'],

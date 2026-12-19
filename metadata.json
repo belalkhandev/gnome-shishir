@@ -1,9 +1,9 @@
 {
-  "uuid": "dock-motion@belalkhandev.github.io",
+  "uuid": "shishir@belalkhandev.github.io",
   "name": "Shishir",
   "description": "Water and glass for the GNOME desktop: a liquid glass dock, windows that pour out of and back into their dock icon, glass behind the top bar, apps and Files, and 3D folder icons in your accent color.",
   "shell-version": ["50"],
   "url": "https://github.com/belalkhandev/gnome-shishir",
   "version-name": "0.1",
-  "settings-schema": "org.gnome.shell.extensions.dock-motion"
+  "settings-schema": "org.gnome.shell.extensions.shishir"
 }
