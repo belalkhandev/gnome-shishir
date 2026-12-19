@@ -119,7 +119,7 @@ export class FolderIcons {
         try {
             this._write(parent, style);
         } catch (e) {
-            console.warn(`Dock Motion: cannot write the folder icons: ${e.message}`);
+            console.warn(`Shishir: cannot write the folder icons: ${e.message}`);
             return;
         }
         if (wrapped)
@@ -145,7 +145,7 @@ export class FolderIcons {
         files.close(null);
         save(GLib.build_filenamev([theme, 'index.theme']), [
             '[Icon Theme]',
-            'Name=Dock Motion Glass',
+            'Name=Shishir Glass',
             `Inherits=${parent},Yaru,Adwaita,hicolor`,
             'Directories=places',
             '',

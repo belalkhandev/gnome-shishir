@@ -25,7 +25,7 @@ async function findDockManager() {
             if (manager)
                 return manager;
         } catch (e) {
-            console.warn(`Dock Motion: cannot reach ${uuid}: ${e.message}`);
+            console.warn(`Shishir: cannot reach ${uuid}: ${e.message}`);
         }
     }
     return null;
