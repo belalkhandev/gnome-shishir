@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dock-motion" path="/org/gnome/shell/extensions/dock-motion/">
+    <key name="light" type="d">
+      <range min="0.0" max="1.6"/>
+      <default>1.0</default>
+      <summary>Strength of the light inside the glass</summary>
+    </key>
+    <key name="border" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.35</default>
+      <summary>Strength of the glass border and its shadow</summary>
+    </key>
+    <key name="swell" type="d">
+      <range min="0.0" max="1.6"/>
+      <default>1.0</default>
+      <summary>How far the glass rises under the pointer</summary>
+    </key>
+    <key name="panel-glass" type="b">
+      <default>true</default>
+      <summary>Glass behind the GNOME top bar</summary>
+    </key>
+    <key name="title-glass" type="b">
+      <default>true</default>
+      <summary>Glass behind the title bars of apps</summary>
+    </key>
+    <key name="window-glass" type="b">
+      <default>true</default>
+      <summary>Glass behind the whole window of GNOME apps</summary>
+    </key>
+    <key name="blur" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How blurry things behind the glass are</summary>
+    </key>
+    <key name="sidebar-glass" type="b">
+      <default>true</default>
+      <summary>Glass behind the sidebar of Files</summary>
+    </key>
+    <key name="folder-glass" type="b">
+      <default>true</default>
+      <summary>Glass behind the folder area of Files</summary>
+    </key>
+    <key name="folder-icons" type="b">
+      <default>true</default>
+      <summary>Replaced by folder-style</summary>
+    </key>
+    <key name="folder-style" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="glass"/>
+        <choice value="pocket"/>
+        <choice value="flow"/>
+        <choice value="solid"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Look of the folder icons</summary>
+    </key>
+    <key name="folder-motion" type="b">
+      <default>true</default>
+      <summary>Move the card inside a folder icon under the pointer in Files</summary>
+    </key>
+    <key name="icon-theme-before" type="s">
+      <default>''</default>
+      <summary>Icon theme to return to when glass folder icons are turned off</summary>
+    </key>
+    <key name="clear" type="d">
+      <range min="0.2" max="0.65"/>
+      <default>0.5</default>
+      <summary>How clear the glass of windows is</summary>
+    </key>
+    <key name="open-duration" type="u">
+      <range min="200" max="1500"/>
+      <default>700</default>
+      <summary>Window opening time in milliseconds</summary>
+    </key>
+    <key name="close-duration" type="u">
+      <range min="200" max="1500"/>
+      <default>560</default>
+      <summary>Window minimize time in milliseconds</summary>
+    </key>
+  </schema>
+</schemalist>

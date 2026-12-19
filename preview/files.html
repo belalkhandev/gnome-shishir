@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dock Motion preview</title>
+<meta name="claude:search" content="An interactive mock Ubuntu desktop previewing glass for the top bar, app title bars and the Files app in the Dock Motion extension. Each part has its own switch: top bar, title bars, sidebar, folder area and folder icons. Drag the Files window, change how clear the glass is, and compare light and dark. Includes two pictures from a test on the real Files app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0518;--deep:#120310;--ink:#f8eef5;--soft:#cbb3c5;--or:#f2652f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Ubuntu Sans",Ubuntu,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-block:18px 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px}
+h2{font-size:24px;line-height:1.15;margin:0 0 16px}
+p{margin:0;max-width:68ch}
+.soft{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.deep{background:var(--deep)}
+button.b{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--or);color:#1b0518;cursor:pointer}
+button:focus-visible,input:focus-visible,label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+#desk{--clear:.5;--win:255 255 255;--side:235 235 235;--txt:#2a2a2a;--dim:rgb(0 0 0/.08);--edge:rgb(255 255 255/.5);position:relative;height:clamp(640px,80svh,820px);overflow:hidden;background:#2a0424 url(wall.jpg) center/cover;user-select:none;-webkit-user-select:none}
+#desk.dark{--win:34 34 38;--side:46 46 50;--txt:#fff;--dim:rgb(255 255 255/.1);--edge:rgb(255 255 255/.2)}
+#bar{position:absolute;inset:0 0 auto;height:32px;background:#131313;color:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;z-index:4}
+#desk.g-panel #bar{background:rgb(0 0 0/.28);backdrop-filter:blur(3px) saturate(1.3) brightness(1.15);-webkit-backdrop-filter:blur(3px) saturate(1.3) brightness(1.15);box-shadow:inset 0 -1px 0 rgb(255 255 255/.3),0 2px 8px rgb(0 0 0/.15)}
+#bar i{position:absolute;left:16px;display:flex;gap:5px}
+#bar i b{width:7px;height:7px;border-radius:9px;background:#fff8}#bar i b:first-child{width:24px;background:#fff}
+.win{position:absolute;border-radius:15px;overflow:hidden;color:var(--txt);box-shadow:0 0 0 1px rgb(0 0 0/.12),0 18px 50px rgb(0 0 0/.4)}
+.win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 var(--edge),inset 0 0 0 1px rgb(255 255 255/.12)}
+.part{background:rgb(var(--tone,var(--win)))}
+.part.side{--tone:var(--side)}
+.g-title .head,.g-side .body.side,.g-view .body.view{background:rgb(var(--tone,var(--win))/calc(1 - var(--clear)));backdrop-filter:blur(3px) saturate(1.3);-webkit-backdrop-filter:blur(3px) saturate(1.3)}
+.head{height:46px;display:flex;align-items:center;gap:12px;padding:0 12px;font-weight:700;font-size:15px}
+.head svg,.side svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctl{margin-left:auto;display:flex;gap:8px}
+.ctl span{width:24px;height:24px;border-radius:50%;background:var(--dim);display:grid;place-items:center}
+.ctl svg{width:10px;height:10px;stroke-width:2.2}
+#calc{left:3%;top:64px;width:250px;height:400px;display:flex;flex-direction:column}
+#calc .head{justify-content:center}
+#keys{flex:1;background:rgb(var(--win));padding:74px 10px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#keys span{border-radius:9px;background:var(--dim);display:grid;place-items:center;font-weight:500}
+#keys .eq{background:#e2501c;color:#fff}
+#files{left:13%;top:118px;width:min(680px,calc(84% - 350px));height:410px;display:grid;grid-template:46px 1fr/176px 1fr;touch-action:none;cursor:grab}
+#files:active{cursor:grabbing}
+#files .head.side{justify-content:space-between}
+.path{flex:1;height:32px;border-radius:9px;background:var(--dim);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;max-width:260px}
+.body.side{padding:6px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.body.side span{display:flex;align-items:center;gap:10px;height:35px;padding:0 10px;border-radius:9px;white-space:nowrap}
+.body.side span:first-child{background:var(--dim)}
+.body.view{padding:18px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:16px 6px;align-content:start;text-align:center;font-size:13.5px}
+.fold{display:grid;justify-items:center;gap:4px}
+.fold img,.fold svg{width:60px;height:60px;pointer-events:none}
+.fold svg{display:none}
+.g-icons .fold img{display:none}.g-icons .fold svg{display:block}
+#dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:12px;padding:9px 13px;border-radius:24px;background:rgb(255 255 255/.14);backdrop-filter:blur(3px) saturate(1.3);-webkit-backdrop-filter:blur(3px) saturate(1.3);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22)}
+#dock img{width:42px;height:42px;display:block}
+#opts{position:absolute;right:3%;top:74px;width:326px;border-radius:15px;background:#fafafb;color:#2a2a2a;box-shadow:0 18px 50px rgb(0 0 0/.45);padding:0 16px 16px;z-index:3}
+.dark #opts,#opts.dark{background:#242428;color:#fff}
+#opts h2{font-size:15px;text-align:center;margin:0;line-height:46px}
+#opts fieldset{border:0;margin:0 0 12px;padding:0}
+#opts legend{font-weight:700;font-size:14px;padding:0 0 6px}
+.list{border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.09);overflow:hidden}
+.dark .list{background:#323237;box-shadow:none}
+.list label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 12px;cursor:pointer;font-size:15px;line-height:1.25}
+.list label+label{border-top:1px solid rgb(128 128 128/.22)}
+.list input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:25px;margin:0;border-radius:99px;background:#8a8a90;position:relative;cursor:pointer;transition:background .15s}
+.list input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s}
+.list input[type=checkbox]:checked{background:#c9431a}
+.list input[type=checkbox]:checked::after{transform:translateX(19px)}
+.list input[type=range]{width:120px;height:30px;margin:0;accent-color:#c9431a}
+.real{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:12px}figcaption{margin-top:8px;color:var(--soft)}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px 40px}
+dt{font-weight:700;font-size:18px}dd{margin:4px 0 0;color:var(--soft)}
+@media(max-width:1080px){
+#desk{height:560px}#files{width:min(680px,84%)}
+#opts{position:static;width:auto;max-width:560px;margin:20px auto;box-shadow:none}}
+@media(max-width:640px){
+#calc{display:none}#files{left:3%;width:94%;grid-template-columns:118px 1fr}
+.body.side{font-size:13px}.body.side span{padding:0 6px;gap:7px}.path,#files .opt{display:none}
+#dock{gap:7px;padding:8px 10px}#dock img{width:32px;height:32px}#opts{margin-inline:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div><h1>Glass for the top bar and Files</h1><p class="soft">Use the switches to turn each part on or off. Drag the Files window to see the desktop move behind it.</p></div>
+<button class="b" id="copy">Copy my choice</button>
+</div></header>
+
+<div id="desk" class="g-panel g-title g-side g-view">
+<div id="bar"><i><b></b><b></b><b></b></i><span id="clock"></span></div>
+<div class="win" id="calc" aria-hidden="true">
+<div class="part head">Calculator</div><div id="keys"></div>
+</div>
+<div class="win" id="files" aria-label="Sample Files window">
+<div class="part side head"><svg viewBox="0 0 20 20"><circle cx="8.500" cy="8.500" r="5.500"/><path d="m13 13 4 4"/></svg>Files<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg></div>
+<div class="part head"><svg class="opt" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg><div class="path"><svg viewBox="0 0 20 20"><path d="m3 10 7-6 7 6M5 9v8h10V9"/></svg>Home</div>
+<div class="ctl"><span><svg viewBox="0 0 12 12"><path d="M2 9h8"/></svg></span><span><svg viewBox="0 0 12 12"><path d="M2 2h8v8H2z"/></svg></span><span><svg viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8"/></svg></span></div></div>
+<div class="part side body" id="side"></div>
+<div class="part body view" id="view"></div>
+</div>
+<div id="dock" aria-hidden="true"></div>
+<form id="opts" aria-label="Dock Motion settings">
+<h2>Dock Motion</h2>
+<fieldset><legend>Top bars</legend><div class="list">
+<label>Top bar glass<input type="checkbox" name="panel" checked></label>
+<label>App title bar glass<input type="checkbox" name="title" checked></label>
+</div></fieldset>
+<fieldset><legend>Files</legend><div class="list">
+<label>Sidebar glass<input type="checkbox" name="side" checked></label>
+<label>Folder area glass<input type="checkbox" name="view" checked></label>
+<label>Glass folder icons<input type="checkbox" name="icons"></label>
+</div></fieldset>
+<fieldset><legend>Look</legend><div class="list">
+<label>How clear <input type="range" name="clear" min="20" max="65" step="5" value="50"></label>
+<label>Dark style<input type="checkbox" name="dark" checked></label>
+</div></fieldset>
+</form>
+</div>
+
+<section class="band deep"><div class="wrap">
+<h2>The same idea on the real Files app</h2>
+<div class="real">
+<figure><img src="real-light.webp" alt="The real GNOME Files window in light style with a see-through sidebar and folder area" width="1280" height="800" loading="lazy"><figcaption>Light style. Text and folder icons stay solid.</figcaption></figure>
+<figure><img src="real-dark.webp" alt="The real GNOME Files window in dark style over a calculator window" width="1280" height="800" loading="lazy"><figcaption>Dark style, over another window.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Before you decide</h2>
+<dl>
+<div><dt>Text needs some tint</dt><dd>Very clear glass over a busy wallpaper makes names hard to read. Dark style reads better over dark wallpapers.</dd></div>
+<div><dt>It costs some graphics work</dt><dd>Every glass window is drawn one extra time. Each part gets its own switch so you can keep only what you like.</dd></div>
+<div><dt>Glass folder icons are a sketch</dt><dd>They need a separate icon set. That part has not been tried on the real Files app yet.</dd></div>
+</dl>
+<p class="small" style="margin-top:28px">Sample windows. Icons: Yaru by Sam Hewitt and the Ubuntu community, CC BY-SA 4.0. Wallpaper: Vor by manuej, from Ubuntu's wallpaper collection.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id),desk=$('desk'),files=$('files'),form=$('opts');
+const FOLDERS=[['Desktop','folder'],['Documents','docs'],['Downloads','down'],['Music','songs'],['Pictures','pics'],['Projects','folder'],['Videos','vids']];
+const PLACES=[['Home','m3 10 7-6 7 6M5 9v8h10V9'],['Recent','M10 3a7 7 0 1 0 .1 0M10 6v4l3 2'],['Starred','m10 3 2.200 4.600 5 .7-3.600 3.500.9 5L10 14.400l-4.500 2.400.9-5L2.800 8.300l5-.7z'],['Network','M3 4h14v5H3zM3 12h14v4H3zM6 6.500h.1M6 14h.1'],['Trash','M4 6h12M8 6V4h4v2M5.500 6l1 11h7l1-11']];
+$('side').innerHTML=PLACES.map(([name,path])=>`<span><svg viewBox="0 0 20 20"><path d="${path}"/></svg>${name}</span>`).join('');
+const glassFolder='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 16a5 5 0 0 1 5-5h12l5 6h21a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="rgb(242 101 47/.38)"/><path d="M6 25a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v19a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="rgb(255 190 160/.34)" stroke="rgb(255 255 255/.75)" stroke-width="1.200"/><path d="M10 24h40" stroke="rgb(255 255 255/.85)" stroke-width="1.400" stroke-linecap="round"/></svg>';
+$('view').innerHTML=FOLDERS.map(([name,icon])=>`<div class="fold"><img src="f-${icon}.webp" alt="" draggable="false">${glassFolder}${name}</div>`).join('');
+$('keys').innerHTML=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','%','='].map(k=>`<span${k==='='?' class="eq"':''}>${k}</span>`).join('');
+$('dock').innerHTML=['files','web','mail','music','photos','term','settings'].map(name=>`<img src="${name}.webp" alt="" draggable="false">`).join('');
+$('clock').textContent=new Date().toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+
+const PARTS={panel:'top bar',title:'app title bars',side:'Files sidebar',view:'folder area',icons:'folder icons'};
+const apply=()=>{
+for(const part of Object.keys(PARTS))desk.classList.toggle('g-'+part,form.elements[part].checked);
+desk.classList.toggle('dark',form.elements.dark.checked);form.classList.toggle('dark',form.elements.dark.checked);
+desk.style.setProperty('--clear',form.elements.clear.value/100);
+};
+form.addEventListener('input',apply);form.addEventListener('submit',event=>event.preventDefault());apply();
+
+let grip=null;
+files.addEventListener('pointerdown',event=>{
+grip={x:event.clientX-files.offsetLeft,y:event.clientY-files.offsetTop};files.setPointerCapture(event.pointerId)});
+files.addEventListener('pointermove',event=>{
+if(!grip)return;
+const x=Math.min(Math.max(event.clientX-grip.x,120-files.offsetWidth),desk.clientWidth-120);
+const y=Math.min(Math.max(event.clientY-grip.y,32),desk.clientHeight-80);
+files.style.left=x+'px';files.style.top=y+'px'});
+for(const end of ['pointerup','pointercancel'])files.addEventListener(end,()=>{grip=null});
+
+const narrow=matchMedia('(max-width:1080px)');
+const place=()=>{if(narrow.matches)desk.after(form);else desk.append(form)};
+narrow.addEventListener('change',place);place();
+
+$('copy').addEventListener('click',async()=>{
+const on=Object.keys(PARTS).filter(part=>form.elements[part].checked).map(part=>PARTS[part]).join(', ')||'nothing';
+const text=`Glass on: ${on}. Clear ${form.elements.clear.value}%. ${form.elements.dark.checked?'Dark':'Light'} style.`;
+try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch{$('copy').textContent=text}
+setTimeout(()=>{$('copy').textContent='Copy my choice'},2500)});
+}
+</script>
+</body>
+</html>

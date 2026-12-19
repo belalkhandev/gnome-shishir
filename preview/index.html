@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dock Motion preview</title>
+<meta name="claude:search" content="An interactive mock Ubuntu desktop that previews macOS-style motion for the GNOME dock: hover magnification, a launch bounce, windows that open from and close into their dock icon, and a genie minimize. Windows drop into the dock when closed. Click dock icons, drag windows, pick open, close and minimize styles, and tune them with sliders. Dark plum wallpaper, glass dock, real Ubuntu icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;700&family=Ubuntu+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0518;--deep:#120310;--ink:#f8eef5;--soft:#cbb3c5;--line:#4a2143;--or:#f2652f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Ubuntu Sans",Ubuntu,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-block:18px 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+h1{font-size:32px;line-height:1.05;margin:0}
+h2{font-size:24px;line-height:1.15;margin:0 0 16px}
+p{margin:0;max-width:68ch}
+.soft{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+#desk{position:relative;height:clamp(480px,76svh,820px);overflow:hidden;background:#2a0424 url(wall.jpg) center/cover;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#bar{position:absolute;inset:0 0 auto;height:30px;background:rgb(12 2 11/.72);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#bar i{position:absolute;left:16px;display:flex;gap:5px}
+#bar i b{width:7px;height:7px;border-radius:9px;background:#fff8}#bar i b:first-child{width:24px;background:#fff}
+#cap{position:absolute;top:46px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:99px;background:rgb(12 2 11/.78);font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#cap.on{opacity:1}
+#glass{position:absolute;border-radius:22px;background:linear-gradient(rgb(255 255 255/.26),rgb(255 255 255/.13));backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),inset 0 1px 0 rgb(255 255 255/.35),0 14px 40px rgb(0 0 0/.45)}
+#dock button{position:absolute;left:0;padding:0;border:0;background:none;transform-origin:50% 100%;cursor:pointer;touch-action:none}
+#dock img{display:block;width:100%;height:100%;pointer-events:none}
+#dock button:active img{filter:brightness(.7)}
+#dock button::after{content:"";position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:9px;background:#fff;opacity:0;transition:opacity .25s}
+#dock button.run::after{opacity:1}
+#tip{position:absolute;left:0;top:0;padding:5px 13px;border-radius:10px;background:rgb(18 4 16/.9);font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+#ghost{position:absolute;left:0;top:0;width:22px;height:26px;pointer-events:none;opacity:0;transition:opacity .3s}
+button.b{font:inherit;font-weight:500;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid #7b4a72;background:none;color:var(--ink);cursor:pointer}
+button.b:hover{background:#3a1534}
+button.b.main{background:var(--or);border-color:var(--or);color:#1b0518;font-weight:700}
+button:focus-visible,input:focus-visible,label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.deep{background:var(--deep)}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:26px 40px}
+fieldset{border:0;margin:0;padding:0}
+legend,.sets .r label{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.seg{display:flex;background:#321029;border-radius:14px;padding:4px}
+.seg label{flex:1;display:grid;place-items:center;min-height:44px;padding:0 8px;border-radius:11px;cursor:pointer;text-align:center;line-height:1.15;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(:checked){background:var(--ink);color:#1b0518;font-weight:700}
+.r output{float:right;color:var(--or)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--or)}
+#sum{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px 40px}
+dt{font-weight:700;font-size:18px}dd{margin:4px 0 0;color:var(--soft)}
+dd b{color:var(--or);display:block}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div><h1>Dock Motion</h1><p class="soft">Click a dock icon to open its app. Click it again to minimize.</p></div>
+<div class="row"><button class="b main" id="play">Play the demo</button><button class="b" id="bmin">Minimize</button><button class="b" id="bclose">Close window</button></div>
+</div></header>
+
+<div id="desk">
+<canvas id="cv" role="img" aria-label="Mock Ubuntu desktop with app windows"></canvas>
+<div id="bar"><i><b></b><b></b><b></b></i><span id="clock"></span></div>
+<div id="cap"></div>
+<div id="glass"></div>
+<div id="dock"></div>
+<div id="tip"></div>
+<svg id="ghost" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 1v20l5.2-4.6L10.600 24l3.600-1.600-3.300-7.300H18z" fill="#111" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>
+</div>
+
+<section class="band deep"><div class="wrap">
+<h2>Choose the motion you like</h2>
+<div class="sets">
+<fieldset><legend>App opens</legend><div class="seg" id="sOpen"></div></fieldset>
+<fieldset><legend>App closes</legend><div class="seg" id="sClose"></div></fieldset>
+<fieldset><legend>Window minimizes</legend><div class="seg" id="sMin"></div></fieldset>
+<div class="r"><label for="scale">Icon size on hover <output id="scaleO"></output></label><input id="scale" type="range" min="1" max="2.4" step="0.1" value="1.9"></div>
+<div class="r"><label for="hop">Bounce height <output id="hopO"></output></label><input id="hop" type="range" min="0" max="1.2" step="0.05" value="0.7"></div>
+<div class="r"><label for="dur">Window animation time <output id="durO"></output></label><input id="dur" type="range" min="200" max="1500" step="50" value="550"></div>
+</div>
+<div id="sum"><p id="text"></p><div class="row"><button class="b" id="still" hidden>Play motion anyway</button><button class="b" id="copy">Copy my choices</button></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What the extension does now</h2>
+<dl>
+<div><dt>Hover size and launch bounce</dt><dd><b>Built</b>Your icons stay as they are. The dock widens once when you point at it, then holds still.</dd></div>
+<div><dt>App open and close</dt><dd><b>Built</b>Windows grow out of their dock icon, and drop back towards it when closed.</dd></div>
+<div><dt>Genie minimize</dt><dd><b>Built</b>Works with the dock at the bottom, left, right or top. Windows restore the same way.</dd></div>
+<div><dt>Glass dock</dt><dd><b>Built without blur</b>The dock is see-through with a light edge. GNOME cannot blur a background with rounded corners by itself.</dd></div>
+</dl>
+<p class="small" style="margin-top:28px">Sample windows. Icons: Yaru by Sam Hewitt and the Ubuntu community, CC BY-SA 4.0. Wallpaper: Vor by manuej, from Ubuntu's wallpaper collection.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const FONT='"Ubuntu Sans",Ubuntu,system-ui,sans-serif',MONO='"Ubuntu Sans Mono","Ubuntu Mono",monospace';
+const ALL=[['files','Files'],['web','Web'],['mail','Mail'],['music','Music'],['photos','Photos'],['edit','Text Editor'],['term','Terminal'],['store','App Center'],['settings','Settings']];
+const SMALL=['files','web','music','photos','edit','term','settings'];
+const STYLES={sOpen:[['icon','From icon'],['zoom','Zoom'],['genie','Genie']],sClose:[['drop','Drop to dock'],['icon','Into icon'],['genie','Genie']],sMin:[['genie','Genie'],['icon','Shrink']]};
+for(const k in STYLES)$(k).innerHTML=STYLES[k].map(([v,n],i)=>`<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}"${i?'':' checked'}>${n}</label>`).join('');
+const pick=k=>document.querySelector(`input[name=${k}]:checked`).value;
+const num=i=>parseFloat($(i).value);
+const nameOf=(k,v)=>STYLES[k].find(s=>s[0]===v)[1];
+
+const desk=$('desk'),cv=$('cv'),ctx=cv.getContext('2d'),dock=$('dock'),glass=$('glass'),tip=$('tip'),cap=$('cap'),ghost=$('ghost');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let force=false;
+const calm=()=>reduce.matches&&!force;
+
+const pics={};
+const load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{pics[k]=i;r()};i.onerror=()=>r();i.src=src});
+
+const clamp=(v,a=0,b=1)=>Math.min(Math.max(v,a),b),mix=(a,b,t)=>a+(b-a)*t;
+const inOut=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2,smooth=t=>t*t*(3-2*t),inQ=t=>t*t,outC=t=>1-((1-t)**3);
+const back=t=>1+2*((t-1)**3)+((t-1)**2);
+
+const M=44,HEAD=42;
+let W=0,H=0,D=1,S=52,G=8,PAD=10,X0=0,FLOOR=0,apps=[],items=[],dirty=true;
+const wins=new Map();
+let order=[];
+let point=null,fake=null,hot=false,strength=0,grow=0,lastX=0,last=performance.now();
+const hops=new Map();
+
+const paint={
+files(g,w,h){
+g.box(0,HEAD,w*.26,h-HEAD,0,'#2b2b2b');
+['Home','Documents','Downloads','Music','Pictures','Trash'].forEach((t,i)=>{if(!i)g.box(8,HEAD+8,w*.26-16,32,8,'#454545');g.t(t,22,HEAD+29+i*36,14,i?'#ccc':'#fff')});
+const n=w>460?4:3,cw=(w*.74)/n;
+['Documents','Downloads','Music','Pictures','Projects','Public','Templates','Videos'].forEach((t,i)=>{const x=w*.26+(i%n)*cw,y=HEAD+14+Math.floor(i/n)*112;if(y+100>h)return;g.i('files',x+cw/2-32,y,64,64);g.t(t,x+cw/2,y+84,14,'#eee',400,'center')});
+},
+web(g,w,h){
+g.box(0,HEAD,w,h-HEAD,0,'#fbf7f2');g.box(0,HEAD,w,44,0,'#3a3a3a');g.box(w*.14,HEAD+7,w*.72,30,15,'#242424');g.t('example.com/journal',w/2,HEAD+27,14,'#ddd',400,'center');
+g.pic('wall',0,HEAD+44,w,(h-HEAD)*.46);g.t('Field notes',28,HEAD+44+(h-HEAD)*.46-24,Math.min(38,w*.08),'#fff',700);
+const y=HEAD+64+(h-HEAD)*.46;[.9,.82,.87,.5].forEach((k,i)=>g.box(28,y+i*20,(w-56)*k,9,4,i?'#d5ccc4':'#8d8078'));
+},
+mail(g,w,h){
+g.box(0,HEAD,w*.38,h-HEAD,0,'#2b2b2b');
+[['Weekly summary','Three things finished'],['Team lunch','Thursday at one?'],['Your receipt','Thanks for the order'],['Trip photos','Forty new pictures'],['Meeting notes','Next steps inside']].forEach(([a,b],i)=>{const y=HEAD+i*62;if(!i)g.box(0,y,w*.38,62,0,'#2f63c8');g.t(a,18,y+27,15,'#fff',700);g.t(b,18,y+47,13,i?'#aaa':'#dfe8ff')});
+g.t('Weekly summary',w*.38+26,HEAD+44,22,'#fff',700);[.9,.8,.86,.6,0,.88,.7].forEach((k,i)=>k&&g.box(w*.38+26,HEAD+72+i*22,(w*.62-52)*k,9,4,'#666'));
+},
+music(g,w,h){
+const gr=g.c.createLinearGradient(0,HEAD,w,h);gr.addColorStop(0,'#6d1240');gr.addColorStop(1,'#22081c');g.box(0,HEAD,w,h-HEAD,0,gr);
+const a=Math.min(w*.36,h*.46);g.c.save();g.clip(30,HEAD+28,a,a,14);g.pic('wall',30,HEAD+28,a,a);g.c.restore();
+const x=30+a+28;g.t('Plum Waves',x,HEAD+62,Math.min(30,w*.055),'#fff',700);g.t('The Evening Set',x,HEAD+88,16,'#f3b9d0');
+['First light','Slow tide','Paper moon','Home again'].forEach((t,i)=>{const y=HEAD+126+i*32;if(y<h-84)g.t(t,x,y,15,i?'#e2c6d5':'#fff',i?400:700)});
+const y=h-52;g.box(30,y-16,w-60,5,3,'#ffffff30');g.box(30,y-16,(w-60)*.42,5,3,'#ff5a7c');g.t('1:34',30,y+14,13,'#e2c6d5');g.t('3:42',w-30,y+14,13,'#e2c6d5',400,'right');
+g.box(w/2-9,y+4,6,24,2,'#fff');g.box(w/2+4,y+4,6,24,2,'#fff');
+},
+photos(g,w,h){
+g.box(0,HEAD,w,h-HEAD,0,'#161616');const n=4,p=6,cw=(w-p*(n+1))/n,ch=(h-HEAD-p*4)/3;const im=pics.wall;
+for(let i=0;i<12;i++){const x=p+(i%n)*(cw+p),y=HEAD+p+Math.floor(i/n)*(ch+p);g.c.save();g.clip(x,y,cw,ch,6);if(im){const s=im.width*(.2+.05*(i%3));g.c.drawImage(im,(im.width-s)*((i*.37)%1),(im.height-s*ch/cw)*((i*.61)%1),s,s*ch/cw,x,y,cw,ch)}g.c.globalAlpha=.34;g.box(x,y,cw,ch,0,['#f2652f','#2f7fd8','#f2b233','#d6336c'][i*7%4]);g.c.restore()}
+},
+edit(g,w,h){
+g.box(0,HEAD,w,h-HEAD,0,'#1e1e1e');g.box(0,HEAD,46,h-HEAD,0,'#272727');
+['# Packing list','','- Passport and tickets','- Charger and cable','- Rain jacket','- Two books','','# Before leaving','','- Water the plants','- Lock the windows'].forEach((t,i)=>{const y=HEAD+30+i*25;if(y>h-12)return;g.t(String(i+1),34,y,14,'#777',400,'right',MONO);g.t(t,62,y,16,t[0]==='#'?'#ff9a6b':'#eee',t[0]==='#'?700:400,'left',MONO)});
+},
+term(g,w,h){
+g.box(0,HEAD,w,h-HEAD,0,'#300a24');
+[['$ ls','#fff'],['Documents  Music  Pictures  Projects','#7fb2ff'],['$ uname -o','#fff'],['GNU/Linux','#e8d8e4'],['$ echo "hello dock"','#fff'],['hello dock','#e8d8e4'],['$ ','#fff']].forEach(([t,c],i)=>{const y=HEAD+32+i*27;if(t[0]==='$'){g.t('~',20,y,16,'#8ae234',700,'left',MONO);g.t(t,38,y,16,c,400,'left',MONO)}else g.t(t,20,y,16,c,400,'left',MONO)});
+g.box(58,HEAD+32+6*27-14,9,18,0,'#fff');
+},
+store(g,w,h){
+g.box(0,HEAD,w,h-HEAD,0,'#242424');g.box(20,HEAD+18,w-40,h*.3,14,'#d9481c');g.t('Make something new',44,HEAD+18+h*.16,Math.min(28,w*.055),'#fff',700);g.t('Tools for drawing, music and video',44,HEAD+44+h*.16,15,'#ffe2d6');
+const n=w>460?3:2,cw=(w-40)/n;['photos','music','edit','mail','term','web'].forEach((k,i)=>{const x=20+(i%n)*cw,y=HEAD+36+h*.3+Math.floor(i/n)*72;if(y+56>h)return;g.i(k,x,y,50,50);g.t(ALL.find(a=>a[0]===k)[1],x+62,y+24,15,'#fff',700);g.t('Installed',x+62,y+43,13,'#aaa')});
+},
+settings(g,w,h){
+g.box(0,HEAD,w*.32,h-HEAD,0,'#2b2b2b');['Wi-Fi','Displays','Sound','Appearance','Keyboard','About'].forEach((t,i)=>{if(i===3)g.box(8,HEAD+8+i*38,w*.32-16,34,8,'#c9481d');g.t(t,22,HEAD+30+i*38,15,'#fff')});
+const x=w*.32+24,cw=w*.68-48;g.t('Appearance',x,HEAD+42,22,'#fff',700);[0,1].forEach(i=>{const bx=x+i*(cw/2+6),bw=cw/2-6;g.c.save();g.clip(bx,HEAD+62,bw,h*.28,10);g.pic('wall',bx,HEAD+62,bw,h*.28);g.box(bx+bw*.3,HEAD+62+h*.08,bw*.8,h*.3,8,i?'#222':'#f5f5f5');g.c.restore();g.t(i?'Dark':'Light',bx+bw/2,HEAD+84+h*.28,14,'#ddd',400,'center')});
+['#e95420','#d6336c','#8c4bd1','#2f7fd8','#208a8a','#b58a2a'].forEach((c,i)=>g.box(x+i*38,HEAD+110+h*.28,26,26,13,c));
+}};
+
+const REACH_IN_ICONS = 2.5;
+
+function extrasAt(cells, focus, reach, gain) {
+    return cells.map(({start, length, grows}) => {
+        const distance = Math.abs(focus - start - length / 2) / reach;
+        if (!grows || distance >= 1)
+            return 0;
+        return length * gain * (Math.cos(Math.PI * distance) + 1) / 2;
+    });
+}
+
+const sum = values => values.reduce((total, value) => total + value, 0);
+
+function place(cells, focus, reach, gain, growth) {
+    const extras = extrasAt(cells, focus, reach, gain);
+    const slack = (growth - sum(extras)) / Math.max(cells.length - 1, 1);
+    let cursor = cells[0].start - growth / 2;
+    return cells.map((cell, i) => {
+        const size = cell.length + extras[i];
+        const item = {start: cursor, size};
+        const next = cells[i + 1];
+        cursor += size + slack + (next ? next.start - cell.start - cell.length : 0);
+        return item;
+    });
+}
+
+function visualOf(cells, placed, focus) {
+    const last = cells.length - 1;
+    for (let i = 0; i <= last; i++) {
+        const cell = cells[i];
+        const end = cell.start + cell.length;
+        if (focus <= end || i === last)
+            return placed[i].start + (focus - cell.start) / cell.length * placed[i].size;
+        const next = cells[i + 1];
+        if (focus < next.start) {
+            const from = placed[i].start + placed[i].size;
+            return from + (focus - end) / (next.start - end) * (placed[i + 1].start - from);
+        }
+    }
+    return focus;
+}
+
+function magnify(cells, pointer, gain) {
+    if (!cells.length)
+        return {growth: 0, items: []};
+    const first = cells[0].start;
+    const end = cells.at(-1).start + cells.at(-1).length;
+    const growing = cells.filter(cell => cell.grows);
+    const pitch = growing.length > 1
+        ? (growing.at(-1).start - growing[0].start) / (growing.length - 1)
+        : end - first;
+    const reach = pitch * REACH_IN_ICONS;
+    const growth = sum(extrasAt(cells, (first + end) / 2, reach, gain));
+    let low = first;
+    let high = end;
+    for (let i = 0; i < 16; i++) {
+        const middle = (low + high) / 2;
+        if (visualOf(cells, place(cells, middle, reach, gain, growth), middle) < pointer)
+            low = middle;
+        else
+            high = middle;
+    }
+    const items = place(cells, (low + high) / 2, reach, gain, growth)
+        .map(({start, size}, i) => ({start, size, scale: size / cells[i].length}));
+    return {growth, items};
+}
+
+const brush=c=>({c,
+box(x,y,w,h,r,f){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},
+clip(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.clip()},
+t(s,x,y,z,f,wt=400,al='left',fam=FONT){c.font=`${wt} ${z}px ${fam}`;c.textAlign=al;c.fillStyle=f;c.fillText(s,x,y)},
+i(k,x,y,w,h){if(pics[k])c.drawImage(pics[k],x,y,w,h)},
+pic(k,x,y,w,h){const i=pics[k];if(!i)return;const s=Math.max(w/i.width,h/i.height),sw=w/s,sh=h/s;c.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,x,y,w,h)}});
+
+const render=win=>{
+const im=document.createElement('canvas');im.width=Math.round((win.w+2*M)*D);im.height=Math.round((win.h+2*M)*D);
+const c=im.getContext('2d');c.scale(D,D);c.translate(M,M);const g=brush(c);
+c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=30*D;c.shadowOffsetY=10*D;g.box(0,0,win.w,win.h,14,'#333');c.restore();
+c.save();g.clip(0,0,win.w,win.h,14);g.box(0,0,win.w,HEAD,0,'#383838');paint[win.id](g,win.w,win.h);c.restore();
+g.t(win.name,win.w/2,27,15,'#fff',700,'center');
+for(const [x,k] of [[win.w-24,1],[win.w-54,0]]){g.box(x-11,HEAD/2-11,22,22,11,'#565656');c.strokeStyle='#fff';c.lineWidth=1.600;c.lineCap='round';c.beginPath();if(k){c.moveTo(x-3.500,HEAD/2-3.500);c.lineTo(x+3.500,HEAD/2+3.500);c.moveTo(x+3.500,HEAD/2-3.500);c.lineTo(x-3.500,HEAD/2+3.500)}else{c.moveTo(x-4,HEAD/2+3);c.lineTo(x+4,HEAD/2+3)}c.stroke()}
+c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.beginPath();c.roundRect(.5,.5,win.w-1,win.h-1,14);c.stroke();
+win.im=im;
+};
+const seat=win=>{
+const i=ALL.findIndex(a=>a[0]===win.id),room=FLOOR-S-PAD-30;
+win.w=Math.round(Math.min(680,W<640?W-32:W*.6));win.h=Math.round(Math.min(440,(room)*.82));
+win.x=Math.round(W<640?16:(W-win.w)*(.2+((i*.29)%.6)));win.y=Math.round(38+(room-win.h-12)*(((i*.43)%.9)));
+render(win);
+};
+
+const layout=()=>{
+W=desk.clientWidth;H=desk.clientHeight;D=Math.min(devicePixelRatio||1,2);
+cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+apps=W<560?ALL.filter(a=>SMALL.includes(a[0])):ALL;
+const n=apps.length;S=Math.round(clamp((W-40)/(n*1.24+1.3),30,58));G=Math.round(S*.15);PAD=Math.round(S*.2);
+X0=(W-(n*S+(n-1)*G))/2;FLOOR=H-12-PAD;
+if(dock.childElementCount!==n)dock.innerHTML=apps.map(([id,name])=>`<button data-id="${id}" aria-label="${name}"><img src="${id}.webp" alt=""></button>`).join('');
+items=[...dock.children].map((el,i)=>{el.style.width=el.style.height=S+'px';el.style.top=FLOOR-S+'px';el.classList.toggle('run',wins.has(apps[i][0]));return {el,id:apps[i][0],name:apps[i][1],x:X0+i*(S+G),cx:X0+i*(S+G)+S/2,sc:1}});
+glass.style.top=FLOOR-S-PAD+'px';glass.style.height=S+PAD*2+'px';
+for(const w of wins.values())seat(w);
+dirty=true;
+};
+
+const iconOf=id=>{const it=items.find(i=>i.id===id);return it?{cx:it.cx,s:S*it.sc}:{cx:W/2,s:S}};
+let capT=0;
+const say=t=>{cap.textContent=t;cap.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>cap.classList.remove('on'),1500)};
+const VERB={open:'Open',close:'Close',min:'Minimize',back:'Restore'};
+const start=(win,kind,style)=>{
+win.hidden=false;win.anim={kind,style,t:performance.now(),d:calm()?1:num('dur')*(style==='zoom'?.6:1)};dirty=true;
+say(`${VERB[kind]}: ${nameOf(kind==='open'?'sOpen':kind==='close'?'sClose':'sMin',style)}`);
+};
+const raise=id=>{order=order.filter(i=>i!==id);order.push(id);dirty=true};
+const front=()=>{for(let i=order.length-1;i>=0;i--){const w=wins.get(order[i]);if(!w.hidden&&!(w.anim&&(w.anim.kind==='close'||w.anim.kind==='min')))return w}return null};
+const spawn=id=>{
+if(wins.has(id))return;
+const win={id,name:ALL.find(a=>a[0]===id)[1],hidden:false,anim:null};
+wins.set(id,win);seat(win);raise(id);start(win,'open',pick('sOpen'));
+items.find(i=>i.id===id)?.el.classList.add('run');
+};
+const minimize=w=>{if(w&&!w.anim&&!w.hidden)start(w,'min',pick('sMin'))};
+const shut=w=>{if(w&&!w.anim&&!w.hidden)start(w,'close',pick('sClose'))};
+const HOP=640;
+const tap=id=>{
+const w=wins.get(id);
+if(!w){if(hops.has(id))return;const h={t:performance.now(),end:Infinity};hops.set(id,h);setTimeout(()=>{if(hops.get(id)!==h)return;h.end=h.t+HOP*3;spawn(id)},calm()?0:HOP*2);return}
+if(w.anim)return;
+if(w.hidden){raise(id);start(w,'back',pick('sMin'))}else if(front()===w)minimize(w);else raise(id);
+};
+
+const genie=(w,p)=>{
+const ic=iconOf(w.id),im=w.im,X=(w.x-M)*D,Y=(w.y-M)*D,iw=im.width,ih=im.height;
+const tw=ic.s*.7*D,tx=ic.cx*D-tw/2,ty=(FLOOR-S*.45)*D;
+const a=inOut(clamp(p/.55)),b=inQ(clamp((p-.28)/.72));
+const top=mix(Y,ty,b),bot=Math.max(top,mix(Y+ih,ty,a)),span=bot-top;
+if(span<1)return;
+const st=D>1?2:1,y0=Math.round(top),y1=Math.round(bot);
+ctx.globalAlpha=1-clamp((p-.9)/.1)*.9;
+for(let y=y0;y<y1;y+=st){
+const v=clamp((y-top)/span),q=smooth(clamp((y-Y)/(ty-Y)))*a,l=mix(X,tx,q),r=mix(X+iw,tx+tw,q),sy=v*ih;
+const sh=Math.min(Math.max(1,st/span*ih),ih-sy);
+if(sh>0)ctx.drawImage(im,0,sy,iw,sh,l,y,r-l,st);
+}
+ctx.globalAlpha=1;
+};
+const flat=(w,s,cx,cy,al)=>{const iw=w.im.width*s,ih=w.im.height*s;ctx.globalAlpha=clamp(al);ctx.drawImage(w.im,cx*D-iw/2,cy*D-ih/2,iw,ih);ctx.globalAlpha=1};
+const drawWin=(w,now)=>{
+if(w.hidden)return;
+const mx=w.x+w.w/2,my=w.y+w.h/2,A=w.anim;
+if(!A){ctx.drawImage(w.im,Math.round((w.x-M)*D),Math.round((w.y-M)*D));return}
+const t=clamp((now-A.t)/A.d),out=A.kind==='close'||A.kind==='min';
+if(A.style==='genie')genie(w,out?t:1-t);
+else if(A.style==='zoom')flat(w,mix(.7,1,back(t)),mx,my,t*2.500);
+else if(A.style==='drop'){
+const ic=iconOf(w.id),e=clamp((t-.2)/.8),f=e*e*(2-e),puff=1+.04*Math.sin(Math.PI*clamp(t/.4));
+flat(w,puff*mix(1,.16,f),mix(mx,ic.cx,f),mix(my,FLOOR-S/2,f*f),1-smooth(clamp((t-.6)/.4)));
+}
+else{
+const ic=iconOf(w.id),s0=ic.s/w.w,iy=FLOOR-S/2;
+if(out){const e=inOut(t);flat(w,mix(1,s0,e),mix(mx,ic.cx,outC(t)*.35+e*.65),mix(my,iy,e),(1-t)*5)}
+else{const e=back(t);flat(w,mix(s0,1,e),mix(ic.cx,mx,e),mix(iy,my,e),t*6)}
+}
+};
+
+const inDock=p=>p.x>=X0-PAD-grow/2&&p.x<=W-X0+PAD+grow/2&&p.y>=(hot?FLOOR-S*num('scale')-12:FLOOR-S-PAD)&&p.y<=H;
+const tick=now=>{
+const dt=clamp(now-last,0,64);last=now;
+const p=fake||point;hot=!!p&&inDock(p);
+if(hot)lastX=p.x;
+const goal=hot&&!calm()?1:0;strength+=(goal-strength)*(1-Math.exp(-dt/75));if(Math.abs(goal-strength)<.003)strength=goal;
+const shape=magnify(items.map(i=>({start:i.x,length:S,grows:true})),lastX,(num('scale')-1)*strength);
+grow=shape.growth;let near=null;
+items.forEach((it,i)=>{
+const m=shape.items[i];it.sc=m.scale;it.cx=m.start+m.size/2;
+const h=hops.get(it.id);let up=0;
+if(h){if(now>=h.end)hops.delete(it.id);else if(!calm()){const f=((now-h.t)/HOP)%1;up=S*it.sc*num('hop')*4*f*(1-f)}}
+it.el.style.transform=`translate(${(it.cx-S/2).toFixed(2)}px,${(-up).toFixed(2)}px) scale(${it.sc.toFixed(4)})`;
+if(hot&&Math.abs(p.x-it.cx)<=(S*it.sc+G)/2)near={it,up};
+});
+glass.style.left=(X0-PAD-grow/2).toFixed(2)+'px';glass.style.width=(W-2*X0+PAD*2+grow).toFixed(2)+'px';
+if(near){const n=near.it;if(tip.textContent!==n.name)tip.textContent=n.name;tip.style.transform=`translate(${clamp(n.cx-tip.offsetWidth/2,6,W-tip.offsetWidth-6).toFixed(1)}px,${(FLOOR-S*n.sc-near.up-44).toFixed(1)}px)`;tip.style.opacity=1}else tip.style.opacity=0;
+let busy=false;
+for(const w of wins.values())if(w.anim){busy=true;if(now-w.anim.t>=w.anim.d){const k=w.anim.kind;w.anim=null;if(k==='min')w.hidden=true;if(k==='close'){wins.delete(w.id);order=order.filter(i=>i!==w.id);items.find(i=>i.id===w.id)?.el.classList.remove('run')}}}
+if(busy||dirty){dirty=false;ctx.clearRect(0,0,cv.width,cv.height);for(const id of order){const w=wins.get(id);if(w)drawWin(w,now)}}
+requestAnimationFrame(tick);
+};
+
+let run=0;
+const stop=()=>{run++;fake=null;ghost.style.opacity=0};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const demo=async()=>{
+stop();const me=run,ok=()=>me===run;
+const it=()=>items.find(i=>i.id==='music');
+const old=wins.get('music');if(old){wins.delete('music');order=order.filter(i=>i!=='music');it()?.el.classList.remove('run');dirty=true}
+hops.delete('music');
+const glide=async(ax,ay,bx,by,ms)=>{const t0=performance.now();while(ok()){const t=clamp((performance.now()-t0)/ms),e=inOut(t);fake={x:mix(ax,bx,e),y:mix(ay,by,e)};ghost.style.transform=`translate(${fake.x}px,${fake.y}px)`;if(t>=1)break;await new Promise(requestAnimationFrame)}};
+ghost.style.opacity=1;const y=FLOOR-S/2,mx=()=>it().x+S/2;
+await glide(W*.5,H*.5,W-X0-S,y,700);if(!ok())return;
+await glide(W-X0-S,y,X0+S*.4,y,1300);if(!ok())return;
+await glide(X0+S*.4,y,mx(),y,700);if(!ok())return;
+tap('music');
+await wait(HOP*2+num('dur')+1200);if(!ok())return;
+minimize(wins.get('music'));await wait(num('dur')+900);if(!ok())return;
+tap('music');await wait(num('dur')+900);if(!ok())return;
+shut(wins.get('music'));await wait(num('dur')+300);if(!ok())return;
+stop();
+};
+
+const at=e=>{const r=desk.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const hit=q=>{for(let i=order.length-1;i>=0;i--){const w=wins.get(order[i]);if(w&&!w.hidden&&!w.anim&&q.x>=w.x&&q.x<=w.x+w.w&&q.y>=w.y&&q.y<=w.y+w.h)return w}return null};
+const part=(w,q)=>{const y=q.y-w.y,x=w.x+w.w-q.x;return y>HEAD?'body':x<39?'close':x<69?'min':'head'};
+let drag=null;
+desk.addEventListener('pointermove',e=>{point=at(e);if(drag){drag.w.x=Math.round(clamp(point.x-drag.x,60-drag.w.w,W-60));drag.w.y=Math.round(clamp(point.y-drag.y,30,H-90));dirty=true}else if(e.target===cv){const w=hit(point);cv.style.cursor=w&&/close|min/.test(part(w,point))?'pointer':'default'}});
+desk.addEventListener('pointerdown',e=>{stop();point=at(e)});
+desk.addEventListener('pointerleave',()=>{point=null});
+desk.addEventListener('pointerup',e=>{drag=null;if(e.pointerType!=='mouse')point=null});
+desk.addEventListener('pointercancel',()=>{drag=null;point=null});
+cv.addEventListener('pointerdown',e=>{const q=at(e),w=hit(q);if(!w)return;raise(w.id);const k=part(w,q);if(k==='close')shut(w);else if(k==='min')minimize(w);else if(k==='head'){drag={w,x:q.x-w.x,y:q.y-w.y};cv.setPointerCapture(e.pointerId)}});
+dock.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();tap(b.dataset.id)}});
+$('play').addEventListener('click',demo);
+$('bmin').addEventListener('click',()=>{stop();minimize(front())});
+$('bclose').addEventListener('click',()=>{stop();shut(front())});
+
+const sync=()=>{
+$('scaleO').textContent=num('scale').toFixed(1)+'×';$('hopO').textContent=Math.round(num('hop')*100)+'% of icon';$('durO').textContent=(num('dur')/1000).toFixed(2)+' s';
+$('text').textContent=`Open: ${nameOf('sOpen',pick('sOpen'))}. Close: ${nameOf('sClose',pick('sClose'))}. Minimize: ${nameOf('sMin',pick('sMin'))}. Icon size ${$('scaleO').textContent}, bounce ${$('hopO').textContent}, time ${$('durO').textContent}.`;
+};
+document.addEventListener('input',sync);document.addEventListener('change',sync);sync();
+$('copy').addEventListener('click',async()=>{let ok=true;try{await navigator.clipboard.writeText($('text').textContent)}catch{ok=false}$('copy').textContent=ok?'Copied':'Select the text to copy';setTimeout(()=>{$('copy').textContent='Copy my choices'},1800)});
+const calmUi=()=>{$('still').hidden=!calm()};
+calmUi();reduce.addEventListener('change',calmUi);$('still').addEventListener('click',()=>{force=true;calmUi();demo()});
+
+const clock=()=>{const d=new Date();$('clock').textContent=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+'  '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+clock();setInterval(clock,20000);
+
+layout();requestAnimationFrame(tick);
+const fonts=document.fonts?Promise.race([Promise.all(['400 16px "Ubuntu Sans"','700 16px "Ubuntu Sans"','400 16px "Ubuntu Sans Mono"'].map(f=>document.fonts.load(f))).catch(()=>{}),wait(2500)]):Promise.resolve();
+Promise.all([fonts,load('wall','wall.jpg'),...ALL.map(([k])=>load(k,k+'.webp'))]).then(()=>{
+for(const id of ['files'])if(!wins.has(id)){wins.set(id,{id,name:'Files',hidden:false,anim:null});order.unshift(id)}
+layout();
+const ro=new ResizeObserver(()=>{if(desk.clientWidth!==W||desk.clientHeight!==H)layout()});ro.observe(desk);
+const me=run;if(!calm())setTimeout(()=>{if(me===run)demo()},600);
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

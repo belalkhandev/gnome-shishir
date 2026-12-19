@@ -1,0 +1,9 @@
+{
+  "uuid": "dock-motion@belalkhandev.github.io",
+  "name": "Dock Motion",
+  "description": "A liquid glass dock for Ubuntu Dock and Dash to Dock. The bar bends what is behind it, light gathers under the pointer, and windows pour out of and back into their dock icon. Your icons stay the same.",
+  "shell-version": ["50"],
+  "url": "https://github.com/belalkhandev/gnome-dock-motion",
+  "version-name": "0.1",
+  "settings-schema": "org.gnome.shell.extensions.dock-motion"
+}
