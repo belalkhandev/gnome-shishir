@@ -3,6 +3,7 @@ import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
+import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const AXES = {
@@ -117,6 +118,53 @@ const GlassEffect = GObject.registerClass({
     }
 });
 
+class Wallpaper {
+    constructor() {
+        this._users = 0;
+    }
+
+    copy() {
+        if (this._users++ === 0)
+            this._open();
+        return new Clutter.Clone({source: this._group});
+    }
+
+    release() {
+        if (--this._users === 0)
+            this._close();
+    }
+
+    _open() {
+        this._group = new Clutter.Actor({visible: false, reactive: false});
+        Main.layoutManager.uiGroup.add_child(this._group);
+        Main.layoutManager.connectObject('monitors-changed', () => this._fill(), this);
+        this._managers = [];
+        this._fill();
+    }
+
+    _fill() {
+        this._empty();
+        this._managers = Main.layoutManager.monitors.map(({index}) =>
+            new Background.BackgroundManager({container: this._group, monitorIndex: index}));
+        this._group.set_size(global.stage.width, global.stage.height);
+    }
+
+    _empty() {
+        for (const manager of this._managers)
+            manager.destroy();
+        this._managers = [];
+    }
+
+    _close() {
+        Main.layoutManager.disconnectObject(this);
+        this._empty();
+        this._group.destroy();
+        this._group = null;
+    }
+}
+
+const wallpaper = new Wallpaper();
+
 export const Glass = GObject.registerClass({
     GTypeName: 'DockMotionGlass',
 }, class Glass extends Clutter.Actor {
@@ -124,7 +172,7 @@ export const Glass = GObject.registerClass({
         super._init({reactive: false, clip_to_allocation: true});
         this._side = side;
         this._scene = new Clutter.Actor();
-        this._scene.add_child(new Clutter.Clone({source: Main.layoutManager._backgroundGroup}));
+        this._scene.add_child(wallpaper.copy());
         this._windows = new Clutter.Actor();
         this._scene.add_child(this._windows);
         this._frost = new Clutter.Actor({clip_to_allocation: true});
@@ -146,18 +194,23 @@ export const Glass = GObject.registerClass({
         this._copyWindows();
         this.connect('destroy', () => {
             this.gone = true;
+            wallpaper.release();
         });
     }
 
     _copyWindows() {
+        const sources = this._sources();
+        const same = sources.length === this._copied?.length &&
+            sources.every(([, source], i) => source === this._copied[i]);
+        if (same)
+            return;
+        this._copied = sources.map(([, source]) => source);
         this._windows.destroy_all_children();
         const sync = GObject.BindingFlags.SYNC_CREATE;
-        for (const [actor, source] of this._sources()) {
+        for (const [actor, source] of sources) {
             const copy = new Clutter.Clone({source});
-            copy.add_constraint(new Clutter.BindConstraint({
-                source: actor,
-                coordinate: Clutter.BindCoordinate.POSITION,
-            }));
+            actor.bind_property('x', copy, 'translation-x', sync);
+            actor.bind_property('y', copy, 'translation-y', sync);
             actor.bind_property('visible', copy, 'visible', sync);
             actor.bind_property('opacity', copy, 'opacity', sync);
             this._windows.add_child(copy);
@@ -186,7 +239,7 @@ export const Glass = GObject.registerClass({
         this._frost.set_size(
             Math.max(Math.min(left + wide + FROST_ROOM, stage.right) - startX, 1),
             Math.max(Math.min(top + high + FROST_ROOM, stage.bottom) - startY, 1));
-        this._scene.set_position(-startX, -startY);
+        this._scene.set_translation(-startX, -startY, 0);
         this._front?.set_position(-left, -top);
         this._effect.set({area: [left - 2, top - 2, wide + 3, high + 3]});
     }

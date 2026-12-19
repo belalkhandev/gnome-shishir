@@ -68,7 +68,7 @@ export class PanelGlass {
 
         this._box.connectObject(
             'notify::visible', () => this._sync(),
-            'notify::allocation', () => this._sync(), this);
+            'notify::allocation', () => this._syncSoon(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._sync(), this);
         Main.overview.connectObject(
             'showing', () => this._sync(),
@@ -84,9 +84,19 @@ export class PanelGlass {
         this._box.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         Main.overview.disconnectObject(this);
+        if (this._later)
+            global.compositor.get_laters().remove(this._later);
         Main.panel.style = this._style;
         if (!this._glass.gone)
             this._glass.destroy();
+    }
+
+    _syncSoon() {
+        this._later ||= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._later = 0;
+            this._sync();
+            return false;
+        });
     }
 
     _sync() {
@@ -128,8 +138,7 @@ class WindowGlass {
         this._effect = new ClearEffect();
         this._surface.add_effect(this._effect);
 
-        actor.connectObject('notify::allocation', () => this.sync(), this);
-        this._surface.connectObject('notify::allocation', () => this.sync(), this);
+        this._surface.connectObject('notify::allocation', () => this._mask(), this);
         this._window.connectObject(
             'position-changed', () => this.sync(),
             'size-changed', () => this.sync(),
@@ -143,7 +152,6 @@ class WindowGlass {
     }
 
     destroy() {
-        this._actor.disconnectObject(this);
         this._surface.disconnectObject(this);
         this._window.disconnectObject(this);
         this._surface.remove_effect(this._effect);
@@ -167,8 +175,24 @@ class WindowGlass {
         return [of('title-glass'), inside, inside];
     }
 
+    _mask() {
+        if (!this._shown)
+            return;
+        const {frame, buffer, amounts, height} = this._shown;
+        this._effect.set({
+            size: [buffer.width, buffer.height],
+            frame: [
+                frame.x - buffer.x - this._surface.x,
+                frame.y - buffer.y - this._surface.y,
+                frame.width,
+                height,
+            ],
+            amount: [...amounts, TITLE_HEIGHT],
+        });
+    }
+
     sync() {
-        const {_window: window, _actor: actor, _surface: surface} = this;
+        const window = this._window;
         const frame = window.get_frame_rect();
         const buffer = window.get_buffer_rect();
         const isApp = isDialog(window) ||
@@ -178,18 +202,16 @@ class WindowGlass {
             frame.width > 0 && frame.height > TITLE_HEIGHT * 2;
         this._glass.visible = shown;
         this._effect.enabled = shown;
+        this._shown = null;
         if (!shown)
             return;
         const {x, y, width} = frame;
         const whole = beside + below > 0;
         const height = whole ? frame.height : TITLE_HEIGHT;
-        this._effect.set({
-            size: [buffer.width, buffer.height],
-            frame: [x - actor.x - surface.x, y - actor.y - surface.y, width, height],
-            amount: [title, beside, below, TITLE_HEIGHT],
-        });
+        this._shown = {frame, buffer, height, amounts: [title, beside, below]};
+        this._mask();
         this._glass.frost(this._settings.get_int('blur'));
-        this._glass.cover({x, y, width, height}, actor);
+        this._glass.cover({x, y, width, height}, buffer);
         this._glass.set({
             bar: rectToGlass(St.Side.BOTTOM, {x, y, width, height: whole ? height : height + BEYOND}),
             round: [window.maximized_horizontally || window.maximized_vertically ? 0 : CORNER],

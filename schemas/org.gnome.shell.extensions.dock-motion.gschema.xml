@@ -56,6 +56,18 @@
       <default>'system'</default>
       <summary>Look of the folder icons</summary>
     </key>
+    <key name="custom-color-on" type="b">
+      <default>false</default>
+      <summary>No longer used</summary>
+    </key>
+    <key name="custom-color" type="s">
+      <default>'#0284c7'</default>
+      <summary>No longer used</summary>
+    </key>
+    <key name="custom-color-apps" type="b">
+      <default>true</default>
+      <summary>No longer used</summary>
+    </key>
     <key name="folder-motion" type="b">
       <default>true</default>
       <summary>Move the card inside a folder icon under the pointer in Files</summary>
