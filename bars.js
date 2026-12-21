@@ -5,7 +5,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {Glass, TitleGlass, rectToGlass} from './water.js';
+import {Glass, TitleGlass, isDark, rectToGlass} from './water.js';
 
 const TITLE_HEIGHT = 46;
 const CORNER = 15;
@@ -216,6 +216,7 @@ class WindowGlass {
             bar: rectToGlass(St.Side.BOTTOM, {x, y, width, height: whole ? height : height + BEYOND}),
             round: [window.maximized_horizontally || window.maximized_vertically ? 0 : CORNER],
             border: [this._settings.get_double('border')],
+            calm: [isDark() ? 1 : 0],
         });
     }
 }
@@ -225,10 +226,12 @@ export class WindowGlasses {
         this._settings = settings;
         this._glasses = new Map();
         global.window_manager.connectObject('map', (_wm, actor) => this._add(actor), this);
-        settings.connectObject('changed', () => {
+        const syncAll = () => {
             for (const glass of this._glasses.values())
                 glass.sync();
-        }, this);
+        };
+        settings.connectObject('changed', syncAll, this);
+        St.Settings.get().connectObject('notify::color-scheme', syncAll, this);
         for (const actor of global.get_window_actors())
             this._add(actor);
     }
@@ -236,6 +239,7 @@ export class WindowGlasses {
     destroy() {
         global.window_manager.disconnectObject(this);
         this._settings.disconnectObject(this);
+        St.Settings.get().disconnectObject(this);
         for (const [actor, glass] of this._glasses) {
             actor.disconnectObject(this);
             glass.destroy();

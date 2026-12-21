@@ -27,6 +27,8 @@ uniform vec4 winfx;
 uniform vec4 lamp;
 uniform float border;
 uniform float round;
+uniform float calm;
+uniform float mood;
 float rbox(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+vec2(r);return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-r;}
 float melt(float a,float b,float k){float h=max(k-abs(a-b),0.0)/k;return min(a,b)-h*h*k*0.25;}
 float field(vec2 p){
@@ -37,6 +39,14 @@ return d;}
 vec3 look(vec2 p){
 vec2 real=vec2(axes.x*p.x+axes.z*p.y,axes.y*p.x+axes.w*p.y);
 return texture2D(tex,(clamp(real,area.xy+vec2(2.5),area.xy+area.zw-vec2(1.5))-area.xy)/area.zw).rgb;}
+float brightness(vec3 c){return dot(c,vec3(0.3,0.59,0.11));}
+vec3 hold(vec3 c,float low,float room){
+float b=brightness(c);
+return b>low?c*(low+room*(1.0-exp((low-b)/room)))/b:c;}
+float behind(){
+float sum=0.0;
+for(int i=0;i<12;i++)sum+=brightness(look(bar.xy+vec2(bar.z*(float(i)-5.5)/6.0,bar.w*(mod(float(i),3.0)-1.0)*0.7)));
+return sum/12.0;}
 vec4 glass(vec2 p){
 float d=field(p);
 if(d>16.0)return vec4(0.0);
@@ -44,7 +54,8 @@ float solid=0.0;
 if(win.z>1.0&&rbox(p,win,winfx.x)<rbox(p,bar,min(bar.w,round)))solid=winfx.y;
 float live=1.0-solid;
 float body=smoothstep(0.7,-0.7,d);
-float shadow=0.30*exp(-max(d,0.0)/5.0)*live*border;
+float dusk=mood>0.0?mood*live*smoothstep(0.3,0.75,behind()):0.0;
+float shadow=0.30*exp(-max(d,0.0)/5.0)*live*border*(1.0+dusk);
 vec2 n=vec2(field(p+vec2(1.0,0.0))-field(p-vec2(1.0,0.0)),field(p+vec2(0.0,1.0))-field(p-vec2(0.0,1.0)));
 n=n/max(length(n),0.001);
 float depth=max(-d,0.0);
@@ -57,8 +68,10 @@ for(int i=0;i<4;i++){
 vec2 o=vec2(i<2?-soft:soft,(i==0||i==2)?-soft:soft);
 c.r+=look(p+bend*0.94+o).r;c.g+=look(p+bend+o).g;c.b+=look(p+bend*1.07+o).b;}
 c*=0.25;
-float grey=dot(c,vec3(0.3,0.59,0.11));
+float grey=brightness(c);
 c=mix(c,mix(vec3(grey),c,1.25)*0.88+vec3(0.13),live);
+c=mix(c,hold(c,0.16,0.10),calm);
+c=mix(c,hold(c,0.16,0.30)*(1.0-0.16*clamp((p.y-bar.y)/bar.w,-1.0,1.0)),dusk);
 float rim=smoothstep(2.6,0.2,depth)*border;
 float lit=pow(abs(dot(vec2(axes.x*n.x+axes.z*n.y,axes.y*n.x+axes.w*n.y),normalize(vec2(-0.45,-0.9)))),2.5);
 c+=vec3(rim*(0.16+0.75*lit)*live);
@@ -84,6 +97,10 @@ const PAINT = `
 vec2 real=area.xy+cogl_tex_coord_in[0].xy*area.zw;
 cogl_color_out=glass(vec2(axes.x*real.x+axes.y*real.y,axes.z*real.x+axes.w*real.y))*cogl_color_in.a;
 `;
+
+export function isDark() {
+    return St.Settings.get().color_scheme === St.SystemColorScheme.PREFER_DARK;
+}
 
 export function toGlass(side, x, y) {
     const [a, b, c, d] = AXES[side];
@@ -188,6 +205,8 @@ export const Glass = GObject.registerClass({
             win: NOTHING,
             winfx: NOTHING,
             lamp: NOTHING,
+            calm: [0],
+            mood: [0],
         });
 
         global.display.connectObject('restacked', () => this._copyWindows(), this);

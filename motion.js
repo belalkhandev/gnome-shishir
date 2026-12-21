@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {Glass, fromGlass, rectToGlass, toGlass} from './water.js';
+import {Glass, fromGlass, isDark, rectToGlass, toGlass} from './water.js';
 
 const FADE_MS = 75;
 const FOLLOW_MS = 55;
@@ -95,6 +95,7 @@ export class DockMotion {
             'destroy', () => this._dispose(true),
             this);
         settings.connectObject('changed', () => this.wake(), this);
+        St.Settings.get().connectObject('notify::color-scheme', () => this.wake(), this);
         this._attach();
         this.wake();
     }
@@ -122,6 +123,7 @@ export class DockMotion {
         this._timeline.stop();
         this._timeline = null;
         this._settings.disconnectObject(this);
+        St.Settings.get().disconnectObject(this);
         Main.overview.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         if (!dockGone) {
@@ -366,6 +368,7 @@ export class DockMotion {
         const [centre, middle, halfLength] = this._bar;
         const values = {
             border: [this._settings.get_double('border')],
+            mood: [isDark() ? 1 : 0],
             lens: lit ? this._crest(pitch) : [0, 0, 0, 0],
             lamp: lit
                 ? [clamp(this._glide, centre - halfLength, centre + halfLength), middle,
