@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const THEME = 'ShishirGlass';
+const THEME = 'VelvetGlass';
 const ACCENTS = {
     blue: ['#0073e5', '-blue'],
     teal: ['#308280', '-prussiangreen'],
@@ -119,7 +119,7 @@ export class FolderIcons {
         try {
             this._write(parent, style);
         } catch (e) {
-            console.warn(`Shishir: cannot write the folder icons: ${e.message}`);
+            console.warn(`Velvet: cannot write the folder icons: ${e.message}`);
             return;
         }
         if (wrapped)
@@ -145,7 +145,7 @@ export class FolderIcons {
         files.close(null);
         save(GLib.build_filenamev([theme, 'index.theme']), [
             '[Icon Theme]',
-            'Name=Shishir Glass',
+            'Name=Velvet Glass',
             `Inherits=${parent},Yaru,Adwaita,hicolor`,
             'Directories=places',
             '',

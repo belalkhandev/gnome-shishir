@@ -36,12 +36,14 @@ vec3 base=gap==toRight?right:(gap==toMiddle?middle:left);
 bool beside=toLeft<toRight-0.004;
 float below=beside?amount.y:amount.z;
 float see=mix(amount.x,below,smoothstep(amount.w-8.0,amount.w,p.y));
+float light=smoothstep(0.45,0.92,dot(base,vec3(0.3,0.59,0.11)));
+see*=1.0-0.78*light;
 float cut=see*(1.0-smoothstep(0.02,0.42,gap))*c.a;
 return vec4(max(c.rgb-base*cut,vec3(0.0)),c.a-cut);}
 `;
 
 const ClearEffect = GObject.registerClass({
-    GTypeName: 'ShishirClearEffect',
+    GTypeName: 'VelvetClearEffect',
 }, class ClearEffect extends Shell.GLSLEffect {
     vfunc_build_pipeline() {
         this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, CLEAR,

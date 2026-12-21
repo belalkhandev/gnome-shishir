@@ -25,13 +25,13 @@ async function findDockManager() {
             if (manager)
                 return manager;
         } catch (e) {
-            console.warn(`Shishir: cannot reach ${uuid}: ${e.message}`);
+            console.warn(`Velvet: cannot reach ${uuid}: ${e.message}`);
         }
     }
     return null;
 }
 
-export default class ShishirExtension extends Extension {
+export default class VelvetExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._motions = new Map();

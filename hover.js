@@ -40,7 +40,7 @@ const MOST_SLEEPING = 2;
 const LOAD_EVERY = 16;
 const LOAD_TRIES = 25;
 const HIDDEN_FILE_OPACITY = 140;
-const FOLDER_NAME = 'ShishirFolder';
+const FOLDER_NAME = 'VelvetFolder';
 const COVER = `
 uniform sampler2D tex;
 uniform vec2 size;
@@ -92,7 +92,7 @@ function describe(file) {
 }
 
 const CoverEffect = GObject.registerClass({
-    GTypeName: 'ShishirCoverEffect',
+    GTypeName: 'VelvetCoverEffect',
 }, class CoverEffect extends Shell.GLSLEffect {
     vfunc_build_pipeline() {
         this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, COVER,
@@ -438,7 +438,7 @@ export class FolderHover {
     constructor(settings, dir) {
         this._settings = settings;
         this._names = dir.get_child('icons').get_child('glass');
-        this._drawn = GLib.build_filenamev([GLib.get_user_data_dir(), 'icons', 'ShishirGlass', 'places']);
+        this._drawn = GLib.build_filenamev([GLib.get_user_data_dir(), 'icons', 'VelvetGlass', 'places']);
         this._reader = new FilesReader();
         this._sleeping = new Set();
         this._ticket = 0;

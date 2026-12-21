@@ -1,6 +1,6 @@
-# Shishir
+# Velvet
 
-Water and glass for the GNOME desktop. *Shishir* (শিশির) is the Bangla word for dew.
+Water and glass for the GNOME desktop.
 Supports GNOME Shell 50.
 
 ![Files as glass above another window, with the glass dock below](screenshots/files.png)
@@ -14,17 +14,17 @@ Supports GNOME Shell 50.
 
 ### 1. Download
 
-Download [shishir@belalkhandev.github.io.shell-extension.zip](https://github.com/belalkhandev/gnome-shishir/raw/main/shishir@belalkhandev.github.io.shell-extension.zip),
+Download [velvet@belalkhandev.github.io.shell-extension.zip](https://github.com/belalkhandev/gnome-velvet/raw/main/velvet@belalkhandev.github.io.shell-extension.zip),
 or from a terminal:
 
 ```sh
-wget https://github.com/belalkhandev/gnome-shishir/raw/main/shishir@belalkhandev.github.io.shell-extension.zip
+wget https://github.com/belalkhandev/gnome-velvet/raw/main/velvet@belalkhandev.github.io.shell-extension.zip
 ```
 
 ### 2. Install
 
 ```sh
-gnome-extensions install --force shishir@belalkhandev.github.io.shell-extension.zip
+gnome-extensions install --force velvet@belalkhandev.github.io.shell-extension.zip
 ```
 
 ### 3. Restart GNOME Shell
@@ -34,7 +34,7 @@ Log out and log back in.
 ### 4. Enable
 
 ```sh
-gnome-extensions enable shishir@belalkhandev.github.io
+gnome-extensions enable velvet@belalkhandev.github.io
 ```
 
 You can also turn it on in the **Extensions** app. The dock and the top bar turn into glass right away.
@@ -48,21 +48,21 @@ Download the new zip and repeat steps 2 and 3.
 Disable the extension first, so that your own folder icons come back:
 
 ```sh
-gnome-extensions disable shishir@belalkhandev.github.io
-gnome-extensions uninstall shishir@belalkhandev.github.io
+gnome-extensions disable velvet@belalkhandev.github.io
+gnome-extensions uninstall velvet@belalkhandev.github.io
 ```
 
 If you used the folder icons, you can also delete the icon theme it created:
 
 ```sh
-rm -r ~/.local/share/icons/ShishirGlass
+rm -r ~/.local/share/icons/VelvetGlass
 ```
 
 ### Build from source
 
 ```sh
-git clone https://github.com/belalkhandev/gnome-shishir.git
-cd gnome-shishir
+git clone https://github.com/belalkhandev/gnome-velvet.git
+cd gnome-velvet
 gnome-extensions pack --force $(ls *.js | grep -vx -e extension.js -e prefs.js | sed 's/^/--extra-source=/') \
     --extra-source=icons --extra-source=LICENSE --extra-source=README.md .
 ```
@@ -91,7 +91,7 @@ Everything else also works without a dock extension.
 Open them from the **Extensions** app, or with:
 
 ```sh
-gnome-extensions prefs shishir@belalkhandev.github.io
+gnome-extensions prefs velvet@belalkhandev.github.io
 ```
 
 | Group | What you can change |
